@@ -1,0 +1,31 @@
+{
+  "entities": {
+    "component.directory": {
+      "verifier_files": {
+        "tests/lib/DirectoryNameOverwrite.test.ts": {
+          "content_hash": "95b6788c2d839cb43a0138271f5d9b5b28d6ea89fd08d450f0187707781c4ab2"
+        }
+      }
+    },
+    "component.lifespan": {
+      "signatures": {
+        "src::lib::LifeSpan::LifeSpanFeature::calculateExpiryDate": {
+          "file": "src/lib/LifeSpan.ts",
+          "signature_hash": "d9e9967d030bb13375c76ce6ad8a40c9edc77d86dac98427217c4d405002422b"
+        }
+      },
+      "verifier_files": {
+        "tests/lib/LifeSpan.test.ts": {
+          "content_hash": "3984b6406898fd470629d15f9f3dc5d29101dc00f0b46c8588afa66b20fdeb7c"
+        }
+      }
+    },
+    "component.paste": {
+      "verifier_files": {
+        "tests/lib/PasteReplacement.test.ts": {
+          "content_hash": "a41c8b68acee0339462478c0802c5afc8b65df9be651eba69ed23482e7d71bd2"
+        }
+      }
+    }
+  }
+}
