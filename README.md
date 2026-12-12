@@ -30,6 +30,8 @@ Manager: pnpm v10+ (proto推奨)
 
 Tooling: Biome (Lint/Format), Oxlint, Vitest
 
+[AEL の導入と試験](docs/ael.md) — 編集前に依存制約を確認し、変更後に Vitest と併せて検証します。
+
 セットアップ
 
 # 依存関係インストール
