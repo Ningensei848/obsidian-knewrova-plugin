@@ -1,3 +1,4 @@
+import { TFile } from "obsidian";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	DEFAULT_DIRECTORY_NAME_OVERWRITE_SETTINGS,
@@ -101,7 +102,8 @@ describe("DirectoryNameOverwriteFeature (Optimized)", () => {
 		titleInner.textContent = originalName;
 		titleEl.appendChild(titleInner);
 
-		const fileMock = isFolder ? { path } : { path, extension: "md" };
+		// 実装が instanceof TFile で判定するため、ファイルはモックのインスタンスを使う。
+		const fileMock = isFolder ? { path } : Object.assign(new TFile(), { path });
 
 		fileExplorerViewMock.fileItems[path] = {
 			el,
@@ -133,6 +135,17 @@ describe("DirectoryNameOverwriteFeature (Optimized)", () => {
 			expect(titleInner?.textContent).toBe("佐藤 太郎");
 			expect(item.el.getAttribute("data-original-name")).toBe("u123");
 			expect(item.el.getAttribute("data-knewrova-overwritten")).toBe("true");
+		});
+
+		it("FrontMatter に title がないファイルでは Map の表示名を使うこと", () => {
+			const item = addMockFileItem("Shared/u123", "u123");
+
+			(feature as any).applyTitleToItem(item);
+
+			expect(pluginMock.app.metadataCache.getFileCache).toHaveBeenCalledWith(item.file);
+			expect(item.titleEl.querySelector(".nav-file-title-content")?.textContent).toBe(
+				"佐藤 太郎",
+			);
 		});
 
 		it("FrontMatter に title がある場合、Map より優先されること", () => {

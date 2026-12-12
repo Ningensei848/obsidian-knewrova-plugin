@@ -1,0 +1,59 @@
+name: AEL pilot
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      AEL_NO_DAEMON: '1'
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install the development CLI outside the plugin
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ael" --ignore-scripts --no-audit --no-fund @0xff-ai/ael@0.2.0
+          echo "$RUNNER_TEMP/ael/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Check imports, signatures and test bindings
+        run: |
+          base="$(git merge-base "$BASE_SHA" HEAD)"
+          ael check --yes --strict --base "$base"
+      - name: Review contract changes
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$(git merge-base "$BASE_SHA" HEAD)"
+          if ! git diff --quiet "$base" HEAD -- .ael .github/workflows AGENTS.md; then
+            echo "::warning::Review contract, lock and workflow changes before merging."
+          fi
+          ael diff --base "$base" --fail-on-breaking HEAD | tee -a "$GITHUB_STEP_SUMMARY"
+
+  behavior:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.29.1'
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm test
+      - run: pnpm exec tsc --noEmit --moduleResolution bundler
+      - run: pnpm run build

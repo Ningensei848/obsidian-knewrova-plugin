@@ -25,6 +25,6 @@ jobs:
       - name: Setup Biome
         uses: biomejs/setup-biome@v2
         with:
-          version: latest
+          version: "2.3.14" # pnpm-lock.yaml と同じ版を使用
       - name: Run Biome
         run: biome ci .
